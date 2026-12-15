@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dinh Dưỡng & Thể Hình</title>
+  <style>
+    :root { --sage: #8A9A5B; --cream: #FDFBF7; --beige: #F5F5DC; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--cream); color: #4A4A4A; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .container { width: 100%; max-width: 400px; padding: 20px; }
+    .card { background: white; border-radius: 24px; padding: 30px 20px; box-shadow: 0 10px 30px rgba(138, 154, 91, 0.1); text-align: center; animation: fadeIn 0.4s ease-out; }
+    .title { color: var(--sage); font-size: 22px; margin-bottom: 10px; font-weight: 700; }
+    .subtitle { color: #666; font-size: 15px; margin-bottom: 25px; line-height: 1.5; }
+    .btn-group { display: flex; flex-direction: column; gap: 15px; }
+    .btn { border: none; border-radius: 16px; padding: 18px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.2s; width: 100%; }
+    .btn:active { transform: scale(0.98); }
+    .btn-sage { background-color: var(--sage); color: white; }
+    .btn-beige { background-color: var(--beige); color: #4A4A4A; border: 1px solid #EAEAEA; }
+    .form-group { text-align: left; margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: var(--sage); }
+    .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #EAEAEA; border-radius: 12px; background: var(--cream); font-size: 15px; outline: none; }
+    .hidden { display: none !important; }
+    .result-box { background: var(--cream); border-radius: 16px; padding: 20px; margin-top: 15px; text-align: left; line-height: 1.6; }
+    .highlight { font-weight: bold; color: var(--sage); margin-bottom: 10px; font-size: 16px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- MÀN HÌNH 1: CHỌN NHU CẦU -->
+    <div id="step-welcome" class="card">
+      <h1 class="title">Dinh Dưỡng & Thể Hình</h1>
+      <p class="subtitle">Chào mừng bạn! Mục tiêu của bạn hôm nay là gì?</p>
+      <div class="btn-group">
+        <button class="btn btn-sage" onclick="goToMetrics('height')">🌱 Tăng Chiều Cao</button>
+        <button class="btn btn-beige" onclick="goToMetrics('muscle')">💪 Tăng Cơ Giảm Mỡ</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: NHẬP THÔNG TIN -->
+    <div id="step-metrics" class="card hidden">
+      <h2 class="title">Nhập thông tin của bạn</h2>
+      <p class="subtitle" id="metrics-subtitle">Để tính phác đồ chuẩn nhất.</p>
+      
+      <div class="form-group">
+        <label>Tuổi:</label>
+        <input type="number" id="age" placeholder="VD: 20" />
+      </div>
+      <div class="form-group">
+        <label>Chiều cao (cm):</label>
+        <input type="number" id="height" placeholder="VD: 165" />
+      </div>
+      <div class="form-group">
+        <label>Cân nặng (kg):</label>
+        <input type="number" id="weight" placeholder="VD: 55" />
+      </div>
+      <div class="form-group">
+        <label>Giới tính:</label>
+        <select id="gender">
+          <option value="male">Nam</option>
+          <option value="female">Nữ</option>
+        </select>
+      </div>
+      
+      <button class="btn btn-sage" style="margin-top: 10px;" onclick="calculate()">Bắt Đầu Ngay</button>
+      <button class="btn btn-beige" style="margin-top: 10px;" onclick="goBack()">Quay lại</button>
+    </div>
+
+    <!-- MÀN HÌNH 3: KẾT QUẢ -->
+    <div id="step-dashboard" class="card hidden">
+      <h2 class="title">Phác đồ của bạn</h2>
+      <div class="result-box" id="result-content"></div>
+      <button class="btn btn-sage" style="margin-top: 20px;" onclick="resetApp()">Thiết lập lại</button>
+    </div>
+
+  </div>
+
+  <script>
+    let selectedGoal = '';
+
+    function goToMetrics(goal) {
+      selectedGoal = goal;
+      document.getElementById('step-welcome').classList.add('hidden');
+      document.getElementById('step-metrics').classList.remove('hidden');
+      document.getElementById('metrics-subtitle').innerText = 
+        goal === 'height' ? 'Để tính phác đồ tăng chiều cao chuẩn nhất.' : 'Để tính phác đồ thể hình chuẩn nhất.';
+    }
+
+    function goBack() {
+      document.getElementById('step-metrics').classList.add('hidden');
+      document.getElementById('step-welcome').classList.remove('hidden');
+    }
+
+    function calculate() {
+      const age = document.getElementById('age').value;
+      const height = document.getElementById('height').value;
+      const weight = document.getElementById('weight').value;
+      const gender = document.getElementById('gender').value;
+
+      if (!age || !height || !weight) {
+        alert("Bạn vui lòng nhập đủ thông tin nhé!");
+        return;
+      }
+
+      const resultBox = document.getElementById('result-content');
+      let html = '';
+
+      // THUẬT TOÁN CỐT LÕI (Sau này sẽ được mã hóa Obfuscate)
+      if (selectedGoal === 'height') {
+        html = `
+          <p class="highlight">🌱 Mục tiêu: Tăng Chiều Cao</p>
+          <p><strong>Chỉ số BMI hiện tại:</strong> ${(weight / ((height/100) * (height/100))).toFixed(1)}</p>
+          <p style="margin-top:10px;">📌 <strong>Lời khuyên dinh dưỡng:</strong> Bổ sung thực phẩm giàu Canxi, Vitamin D3, K2. Uống đủ ${Math.round(weight * 0.04 * 10) / 10} lít nước mỗi ngày.</p>
+          <p style="margin-top:10px;">🏃 <strong>Vận động:</strong> Tập trung bơi lội, đu xà và giãn cơ trước 21h. Ngủ trước 22h để tối ưu hormone tăng trưởng.</p>
+        `;
+      } else {
+        const bmr = gender === 'male' ? (10 * weight + 6.25 * height - 5 * age + 5) : (10 * weight + 6.25 * height - 5 * age - 161);
+        const tdee = Math.round(bmr * 1.55);
+        const deficitCalo = tdee - 500;
+        const protein = Math.round(weight * 2.2);
+        
+        html = `
+          <p class="highlight">💪 Mục tiêu: Tăng Cơ Giảm Mỡ</p>
+          <p><strong>Năng lượng tiêu hao (TDEE):</strong> ${tdee} kcal/ngày</p>
+          <p style="margin-top:10px;">🔥 <strong>Calo mục tiêu (thâm hụt 500):</strong> <span style="color:#8A9A5B; font-weight:bold;">${deficitCalo} kcal/ngày</span></p>
+          <p style="margin-top:10px;">🥩 <strong>Lượng Đạm (Protein) cần nạp:</strong> <span style="color:#8A9A5B; font-weight:bold;">${protein}g/ngày</span></p>
+          <p style="margin-top:10px;">📌 Chia nhỏ bữa ăn, tập tạ 4-5 buổi/tuần kết hợp cardio nhẹ 2 buổi.</p>
+        `;
+      }
+
+      resultBox.innerHTML = html;
+      document.getElementById('step-metrics').classList.add('hidden');
+      document.getElementById('step-dashboard').classList.remove('hidden');
+    }
+
+    function resetApp() {
+      document.getElementById('step-dashboard').classList.add('hidden');
+      document.getElementById('step-welcome').classList.remove('hidden');
+      document.getElementById('age').value = '';
+      document.getElementById('height').value = '';
+      document.getElementById('weight').value = '';
+    }
+  </script>
+</body>
+</html>
